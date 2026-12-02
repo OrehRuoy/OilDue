@@ -1,6 +1,11 @@
 extends Control
 
 const WIDTHS := [375, 390, 393, 428]
+## iPhone SE (1st gen) is 320 pt and still runs the iOS 15 minimum. 375 is the next phone width.
+const HINT_WIDTHS := [320, 375]
+const HINT_PAD_LEFT := 16.0
+const HINT_PAD_RIGHT := 12.0
+const HINT_PAD_BOTTOM := 12.0
 const LOCALES := ["en", "de", "fr", "es_419", "pt_BR"]
 const SCENES := [
 	"res://scenes/garage.tscn",
@@ -45,6 +50,13 @@ func _ready() -> void:
 					fail = hit
 				elif hit != "":
 					print(hit)
+	for width in HINT_WIDTHS:
+		for loc in LOCALES:
+			var hint_hit: String = await _audit_import_hint(width, loc, dir)
+			if hint_hit != "" and fail == "":
+				fail = hint_hit
+			elif hint_hit != "":
+				print(hint_hit)
 	if fail == "":
 		%Result.text = "PASS"
 	else:
@@ -116,6 +128,84 @@ func _inside_horizontal_scroll(c: Control) -> bool:
 				return true
 		n = n.get_parent()
 	return false
+
+
+func _audit_import_hint(width: int, loc: String, dir: String) -> String:
+	TranslationServer.set_locale(loc)
+	_seed()
+	var vp := SubViewport.new()
+	vp.size = Vector2i(width, 812)
+	vp.disable_3d = true
+	vp.transparent_bg = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var screen := (load("res://scenes/settings.tscn") as PackedScene).instantiate()
+	vp.add_child(screen)
+	for _i in 4:
+		await get_tree().process_frame
+	var help := _find_named(screen, "ImportHelp") as Label
+	var card := _find_named(screen, "GroupImport") as Control
+	var hit := ""
+	if help == null or card == null:
+		hit = "settings %s %d missing ImportHelp" % [loc, width]
+	else:
+		hit = _import_hint_problem(help, card, width, loc)
+	if OS.get_environment("LAYOUT_PNG") == "1":
+		var scroll := _find_named(screen, "Scroll") as ScrollContainer
+		if scroll != null and card != null:
+			scroll.scroll_vertical = int(maxf(card.get_global_position().y - 24.0, 0.0))
+			await get_tree().process_frame
+			await get_tree().process_frame
+		var img := vp.get_texture().get_image()
+		if img != null and img.get_width() > 0:
+			img.save_png("%s/settings_import_%s_%d.png" % [dir, loc, width])
+	screen.queue_free()
+	vp.queue_free()
+	await get_tree().process_frame
+	return hit
+
+
+func _import_hint_problem(help: Label, card: Control, width: int, loc: String) -> String:
+	if help.autowrap_mode == TextServer.AUTOWRAP_OFF:
+		return "settings %s %d ImportHelp does not wrap" % [loc, width]
+	if help.clip_text:
+		return "settings %s %d ImportHelp clips text" % [loc, width]
+	var lr := help.get_global_rect()
+	var cr := card.get_global_rect()
+	if lr.position.x < -1.0 or lr.end.x > float(width) + 1.0:
+		return "settings %s %d ImportHelp x=%.1f..%.1f" % [loc, width, lr.position.x, lr.end.x]
+	if cr.position.x < -1.0 or cr.end.x > float(width) + 1.0:
+		return "settings %s %d import card x=%.1f..%.1f" % [loc, width, cr.position.x, cr.end.x]
+	var left := lr.position.x - cr.position.x
+	var right := cr.end.x - lr.end.x
+	var bottom := cr.end.y - lr.end.y
+	if left + 0.5 < HINT_PAD_LEFT or right + 0.5 < HINT_PAD_RIGHT or bottom + 0.5 < HINT_PAD_BOTTOM:
+		return "settings %s %d ImportHelp inset L%.1f R%.1f B%.1f" % [loc, width, left, right, bottom]
+	var shown := str(tr(help.text))
+	if shown.strip_edges() == "":
+		return "settings %s %d ImportHelp empty" % [loc, width]
+	var font := help.get_theme_font("font")
+	var font_size := help.get_theme_font_size("font_size")
+	var needed := font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, help.size.x, font_size)
+	if needed.x > help.size.x + 1.0:
+		return "settings %s %d ImportHelp text wider than its box %.1f > %.1f" % [loc, width, needed.x, help.size.x]
+	if help.size.y + 1.0 < needed.y:
+		return "settings %s %d ImportHelp text taller than its box %.1f > %.1f" % [loc, width, needed.y, help.size.y]
+	if help.get_line_count() < 1:
+		return "settings %s %d ImportHelp has no lines" % [loc, width]
+	if help.get_visible_line_count() < help.get_line_count():
+		return "settings %s %d ImportHelp shows %d of %d lines" % [loc, width, help.get_visible_line_count(), help.get_line_count()]
+	return ""
+
+
+func _find_named(node: Node, want: String) -> Node:
+	if node.name == want:
+		return node
+	for child in node.get_children():
+		var found := _find_named(child, want)
+		if found != null:
+			return found
+	return null
 
 
 func _seed() -> void:

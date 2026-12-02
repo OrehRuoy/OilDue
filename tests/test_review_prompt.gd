@@ -38,14 +38,14 @@ func _cases() -> String:
 	fail = _expect(AppInfo.WEB3FORMS_ACCESS_KEY.length() == 36, "web3forms key stored")
 	if fail != "":
 		return fail
-	fail = _expect(AppInfo.app_version() == "1.0.5", "marketing version 1.0.5")
+	fail = _expect(AppInfo.app_version() == "1.0.6", "marketing version 1.0.6")
 	if fail != "":
 		return fail
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	fail = _expect(presets.contains("application/short_version=\"1.0.5\""), "export short version")
+	fail = _expect(presets.contains("application/short_version=\"1.0.6\""), "export short version")
 	if fail != "":
 		return fail
-	fail = _expect(presets.contains("application/version=\"1.0.4\""), "export build")
+	fail = _expect(presets.contains("application/version=\"1.0.5\""), "export build")
 	if fail != "":
 		return fail
 	fail = _expect(presets.contains("plugins/StoreKit=true"), "StoreKit plugin enabled")
