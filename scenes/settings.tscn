@@ -259,10 +259,19 @@ icon = ExtResource("4_chevron")
 icon_alignment = 2
 expand_icon = true
 
-[node name="ImportHelp" type="Label" parent="Margin/PageHost/Scroll/Column/GroupImport/ImportCol"]
+[node name="ImportHelpPad" type="MarginContainer" parent="Margin/PageHost/Scroll/Column/GroupImport/ImportCol"]
 layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="ImportHelp" type="Label" parent="Margin/PageHost/Scroll/Column/GroupImport/ImportCol/ImportHelpPad"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"Caption"
 autowrap_mode = 3
+clip_text = false
 text = "In Vehicle Maintenance Tracker, export a CSV. In Files, put it in On My iPhone → Oil Due. Then tap Import."
 
 [node name="GroupBackup" type="PanelContainer" parent="Margin/PageHost/Scroll/Column"]
@@ -348,6 +357,8 @@ layout_mode = 2
 theme_type_variation = &"SettingsRow"
 alignment = 0
 text = "Restore last backup"
+autowrap_mode = 3
+clip_text = false
 icon = ExtResource("4_chevron")
 icon_alignment = 2
 expand_icon = true
@@ -378,6 +389,8 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
+autowrap_mode = 3
+clip_text = false
 text = "Pretend unlocked"
 vertical_alignment = 1
 
@@ -434,6 +447,8 @@ layout_mode = 2
 theme_type_variation = &"SettingsRow"
 alignment = 0
 text = "Reset to first run"
+autowrap_mode = 3
+clip_text = false
 icon = ExtResource("4_chevron")
 icon_alignment = 2
 expand_icon = true
@@ -501,7 +516,7 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
-text = "Version 1.0.5"
+text = "Version 1.0.6"
 
 [node name="PrivacyLabel" type="Label" parent="Margin/PageHost/Scroll/Column"]
 layout_mode = 2
