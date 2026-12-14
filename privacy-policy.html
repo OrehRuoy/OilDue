@@ -15,12 +15,18 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    /* Consent Mode v2: analytics off by default in the EEA, UK and CH until the visitor accepts; on elsewhere. */
+    gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'], wait_for_update: 500});
+    gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted'});
+    try { var oc = localStorage.getItem('orehruoy_consent'); if (oc === 'granted' || oc === 'denied') { gtag('consent', 'update', {ad_storage: oc, ad_user_data: oc, ad_personalization: oc, analytics_storage: oc}); } } catch (e) {}
     gtag('js', new Date());
     gtag('config', 'G-FMWJ81DMMD');
   </script>
+  <script src="https://orehruoy.com/consent.js" defer></script>
 </head>
 <body>
   <h1>Oil Due Privacy Policy</h1>
+  <p class="site-analytics-note">This website uses Google Analytics to measure visits and store-button clicks, and visitors can decline through the cookie banner or change their choice at any time with <a href="#" data-consent-open>this link</a>.</p>
   <p><strong>Effective date:</strong> August 31, 2026</p>
   <p>
     Oil Due is published by Brock Hall (OrehRuoy).
